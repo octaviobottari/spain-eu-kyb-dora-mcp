@@ -3,9 +3,9 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Setup Guide (1 Minute)\n1. Create a **Header Auth** credential named `Apify Bearer Auth` (`Authorization: Bearer YOUR_APIFY_TOKEN`).\n2. Replace `agentgrid` in **Call KYB DORA MCP**.\n3. POST `{ \"vatNumber\": \"CZ04781228\", \"lei\": \"315700DHB47UOCE2LE29\" }` to the webhook.\n4. Connect Slack for `REVIEW`/`ESCALATE` alerts and archive `auditCsvRow` + `auditSha256`.",
-        "height": 230,
-        "width": 390
+        "content": "## Setup Guide (2 Minutes)\n1. **Create Apify credential:** Add a **Header Auth** credential in n8n named `Apify Bearer Auth` with header name `Authorization` and value `Bearer YOUR_APIFY_TOKEN` from your Apify Console.\n2. **Keep the hosted endpoint:** Leave the preconfigured URL in **Call KYB DORA MCP** pointing at the hosted zero-retention MCP endpoint over Streamable HTTP.\n3. **Send a test vendor:** Trigger a POST request to the Webhook URL with `{ \"vatNumber\": \"CZ04781228\", \"lei\": \"315700DHB47UOCE2LE29\" }` (or connect HubSpot/Pipedrive vendor onboarding webhooks).\n4. **Archive audit evidence:** Connect Slack for `REVIEW` and `ESCALATE` alerts, and add a Google Drive, S3, or Airtable step to persist `auditCsvRow` alongside its deterministic `auditSha256` hash.",
+        "height": 300,
+        "width": 380
       },
       "name": "Sticky Note - Setup",
       "type": "n8n-nodes-base.stickyNote",
@@ -17,9 +17,9 @@
     },
     {
       "parameters": {
-        "content": "## EU DORA KYB Gate\nVerifies **EC VIES VAT**, **GLEIF LEI (ISO 17442)**, and **Spain BOE/BORME** filings, generating an OWASP formula-injection-safe CSV row + deterministic **SHA-256** hash.\n\n**Cost:** ~$0.008 per audit ($8 / 1,000).",
-        "height": 180,
-        "width": 360
+        "content": "## EU DORA & Reverse-Charge KYB Gate\nAutomates supplier due diligence for **EU DORA** and **section 6a UStG** compliance by cross-checking **EC VIES VAT (EU-27 + XI)**, **GLEIF LEI (ISO 17442)**, and **Spain BOE/BORME** mercantile registry filings in one read-only MCP call.\n\n### Audit-Ready Output\n- Returns deterministic `CLEAR`, `REVIEW`, or `ESCALATE` verdicts so automated workflows never have to guess from raw registry dumps.\n- Produces an OWASP formula-injection-safe CSV row (`auditCsvRow`) and a reproducible **SHA-256** integrity hash (`auditSha256`) for quarterly compliance archives.\n- Runs statelessly with zero retention of vendor data.\n\n### Cost & Error Handling\nTransient EC VIES outages return `upstream_unavailable` instead of false invalid results. Invalid inputs and upstream errors cost $0; completed audits cost approximately $0.008 per vendor.",
+        "height": 340,
+        "width": 420
       },
       "name": "Sticky Note - Logic",
       "type": "n8n-nodes-base.stickyNote",
