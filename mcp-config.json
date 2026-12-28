@@ -1,0 +1,10 @@
+﻿{
+  "mcpServers": {
+    "spain-eu-kyb-dora": {
+      "url": "https://agentgrid--spain-eu-kyb-dora-mcp.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer <YOUR_APIFY_TOKEN>"
+      }
+    }
+  }
+}

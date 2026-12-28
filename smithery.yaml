@@ -1,0 +1,20 @@
+﻿name: spain-eu-kyb-dora-mcp
+description: Hosted zero-retention MCP server for EU DORA / § 6a UStG KYB verification via EC VIES, GLEIF LEI (ISO 17442), and Spain BOE/BORME with SHA-256 audit CSVs.
+startCommand:
+  type: http
+  configSchema:
+    type: object
+    required:
+      - apifyUsername
+      - apifyToken
+    properties:
+      apifyUsername:
+        type: string
+        description: Apify Store username hosting the Actor.
+        default: "agentgrid"
+      apifyToken:
+        type: string
+        description: Your personal Apify API token for authentication.
+  url: "https://{apifyUsername}--spain-eu-kyb-dora-mcp.apify.actor/mcp"
+  headers:
+    Authorization: "Bearer {apifyToken}"

@@ -1,0 +1,109 @@
+﻿{
+  "name": "Automated EU DORA & VIES/BORME Vendor KYB Compliance Check (SHA-256 Audit)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Setup Guide (1 Minute)\n1. Create a **Header Auth** credential named `Apify Bearer Auth` (`Authorization: Bearer YOUR_APIFY_TOKEN`).\n2. Replace `agentgrid` in **Call KYB DORA MCP**.\n3. POST `{ \"vatNumber\": \"CZ04781228\", \"lei\": \"315700DHB47UOCE2LE29\" }` to the webhook.\n4. Connect Slack for `REVIEW`/`ESCALATE` alerts and archive `auditCsvRow` + `auditSha256`.",
+        "height": 230,
+        "width": 390
+      },
+      "name": "Sticky Note - Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [160, 30]
+    },
+    {
+      "parameters": {
+        "content": "## EU DORA KYB Gate\nVerifies **EC VIES VAT**, **GLEIF LEI (ISO 17442)**, and **Spain BOE/BORME** filings, generating an OWASP formula-injection-safe CSV row + deterministic **SHA-256** hash.\n\n**Cost:** ~$0.008 per audit ($8 / 1,000).",
+        "height": 180,
+        "width": 360
+      },
+      "name": "Sticky Note - Logic",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [590, 30]
+    },
+    {
+      "parameters": { "httpMethod": "POST", "path": "eu-vendor-kyb", "responseMode": "onReceived" },
+      "name": "Vendor Onboarding Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 320]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "vat-1", "name": "vatNumber", "value": "={{ $json.body.vatNumber || 'CZ04781228' }}", "type": "string" },
+            { "id": "lei-1", "name": "lei", "value": "={{ $json.body.lei || '315700DHB47UOCE2LE29' }}", "type": "string" },
+            { "id": "name-1", "name": "companyName", "value": "={{ $json.body.companyName || '' }}", "type": "string" }
+          ]
+        }
+      },
+      "name": "Prepare KYB Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [380, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://agentgrid--spain-eu-kyb-dora-mcp.apify.actor/mcp",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "Accept", "value": "application/json, text/event-stream" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'generate_kyb_dora_audit', arguments: { vatNumber: $json.vatNumber || undefined, lei: $json.lei || undefined, companyName: $json.companyName || undefined } } }) }}"
+      },
+      "name": "Call KYB DORA MCP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [600, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst text = raw?.result?.content?.[0]?.text;\nif (!text) return [{ json: { verdict: 'REVIEW', reasons: ['No response text'] } }];\nreturn [{ json: JSON.parse(text) }];"
+      },
+      "name": "Parse Audit Artifact",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [820, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [{ "value1": "={{ $json.verdict }}", "operation": "notEquals", "value2": "CLEAR" }]
+        }
+      },
+      "name": "Needs Manual Review?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1040, 320]
+    },
+    {
+      "parameters": {
+        "channel": "#compliance-alerts",
+        "text": "=*KYB {{ $json.verdict }}:* {{ ($json.reasons || []).join(' | ') }}\nSHA-256: `{{ $json.auditSha256 }}`"
+      },
+      "name": "Escalate to Compliance",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1280, 240]
+    }
+  ],
+  "connections": {
+    "Vendor Onboarding Webhook": { "main": [[{ "node": "Prepare KYB Payload", "type": "main", "index": 0 }]] },
+    "Prepare KYB Payload": { "main": [[{ "node": "Call KYB DORA MCP", "type": "main", "index": 0 }]] },
+    "Call KYB DORA MCP": { "main": [[{ "node": "Parse Audit Artifact", "type": "main", "index": 0 }]] },
+    "Parse Audit Artifact": { "main": [[{ "node": "Needs Manual Review?", "type": "main", "index": 0 }]] },
+    "Needs Manual Review?": { "main": [[{ "node": "Escalate to Compliance", "type": "main", "index": 0 }], []] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
