@@ -1,5 +1,7 @@
 ﻿# EU DORA KYB & Spain BORME Compliance MCP Server
 
+[![AgentGrid EU DORA & Spain KYB MCP connector](https://glama.ai/mcp/connectors/actor.apify.agentgrid--spain-eu-kyb-dora-mcp/eu-dora-and-spain-kyb-verifier-vies-lei-borme-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/actor.apify.agentgrid--spain-eu-kyb-dora-mcp/eu-dora-and-spain-kyb-verifier-vies-lei-borme-mcp)
+
 Hosted, zero-retention, read-only **Model Context Protocol (MCP)** server combining **EC VIES REST (EU-27 + XI)**, **GLEIF LEI v1 (ISO 17442 Mod 97-10)**, and **Spain BOE/BORME Mercantile Registry XML**. Outputs `CLEAR` / `REVIEW` / `ESCALATE` verdicts, **OWASP formula-injection-safe CSV rows**, and deterministic **SHA-256 audit hashes**.
 
 - **Apify Store Listing:** [https://apify.com/agentgrid/spain-eu-kyb-dora-mcp](https://apify.com/agentgrid/spain-eu-kyb-dora-mcp)
